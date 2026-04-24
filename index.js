@@ -101,9 +101,19 @@ const questions = [
   }
 ];
 
+function selectRandomQuestions() {
+  const indices = Array.from({ length: questions.length }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  selectedQuestions = indices.slice(0, 5);
+}
+
 let currentQuestionIndex = 0;
 let score = 0;
 let selectedOption = null;
+let selectedQuestions = [];
 
 const questionEl = document.getElementById('question');
 const optionsEl = document.getElementById('options');
@@ -114,7 +124,7 @@ const restartBtn = document.getElementById('restart-btn');
 const quizEl = document.getElementById('quiz');
 
 function loadQuestion() {
-  const currentQuestion = questions[currentQuestionIndex];
+  const currentQuestion = questions[selectedQuestions[currentQuestionIndex]];
   questionEl.textContent = currentQuestion.question;
   optionsEl.innerHTML = '';
   selectedOption = null;
@@ -135,7 +145,7 @@ function selectOption(optionEl, index) {
   optionEl.classList.add('selected');
   nextBtn.style.display = 'block';
 
-  const currentQuestion = questions[currentQuestionIndex];
+  const currentQuestion = questions[selectedQuestions[currentQuestionIndex]];
   const options = optionsEl.children;
   if (index === currentQuestion.answer) {
     score++;
@@ -148,7 +158,7 @@ function selectOption(optionEl, index) {
 
 nextBtn.addEventListener('click', () => {
   currentQuestionIndex++;
-  if (currentQuestionIndex < questions.length) {
+  if (currentQuestionIndex < selectedQuestions.length) {
     loadQuestion();
   } else {
     showResults();
@@ -158,15 +168,17 @@ nextBtn.addEventListener('click', () => {
 function showResults() {
   quizEl.style.display = 'none';
   resultsEl.style.display = 'block';
-  scoreEl.textContent = `You scored ${score} out of ${questions.length}`;
+  scoreEl.textContent = `You scored ${score} out of ${selectedQuestions.length}`;
 }
 
 restartBtn.addEventListener('click', () => {
   currentQuestionIndex = 0;
   score = 0;
+  selectRandomQuestions();
   resultsEl.style.display = 'none';
   quizEl.style.display = 'block';
   loadQuestion();
 });
 
+selectRandomQuestions();
 loadQuestion();
